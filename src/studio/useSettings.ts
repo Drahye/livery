@@ -37,6 +37,19 @@ export function useSettings() {
     return before ? { past: last.past.slice(0, -1), now: before, control: '', at: 0 } : last;
   }), []);
 
+  // Text fields keep the browser's own undo.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing = (event.target as Element).matches('textarea, input[type="text"]');
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key === 'z' && !typing) {
+        event.preventDefault();
+        undo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [undo]);
+
   useEffect(() => {
     window.history.replaceState(null, '', toHash(history.now));
   }, [history.now]);

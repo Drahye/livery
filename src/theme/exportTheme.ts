@@ -29,6 +29,33 @@ ${colorLines(palettes.dark, '    ')}
 `;
 }
 
+// For the custom CSS box of WordPress, Shopify and other site builders. Their chat has no `data-aic-theme`, so the
+// choice about dark mode is written into the rules themselves. Kept short, because Shopify limits what the box holds.
+export function toPasteCss({ font, radius, scheme }: Pick<Settings, 'font' | 'radius' | 'scheme'>,
+  palettes: Palettes): string {
+  const colors = (palette: Palette) => COLOR_TOKENS.map((token) => `--aic-${token}:${palette[token]}`).join(';');
+  const frame = `--aic-font:${font};--aic-radius:${radius}px;`;
+  const first = colors(palettes[scheme === 'dark' ? 'dark' : 'light']);
+  const atNight = scheme === 'auto' ? `\n@media (prefers-color-scheme:dark){:root{${colors(palettes.dark)}}}` : '';
+  return `/* AI chat colours, made with Livery */\n:root{${frame}${first}}${atNight}\n`;
+}
+
+// For an owner who has someone else look after the website.
+export function toMessage(css: string, link: string): string {
+  return `Hi,
+
+Could you change the colours of the AI chat on our website? It runs on TensorPass AI Connect.
+
+Please add this CSS to the whole site, after the chat's own styles:
+
+${css}
+This is how it should look:
+${link}
+
+Thank you!
+`;
+}
+
 // Design Tokens Community Group format, for Figma plugins and token pipelines.
 export function toTokensJson(palettes: Palettes): string {
   const group = (palette: Palette) => ({

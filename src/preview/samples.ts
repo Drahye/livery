@@ -18,12 +18,12 @@ export interface Sample {
   reply: string;
 }
 
-export const LOCALES: { id: Locale; name: string; label: string }[] = [
-  { id: 'en', name: 'English', label: 'EN' },
-  { id: 'fr', name: 'Français', label: 'FR' },
-  { id: 'ar', name: 'العربية', label: 'ع' },
-  { id: 'he', name: 'עברית', label: 'עב' },
-  { id: 'zh', name: '简体中文', label: '中' },
+export const LOCALES: { id: Locale; name: string }[] = [
+  { id: 'en', name: 'English' },
+  { id: 'fr', name: 'Français' },
+  { id: 'ar', name: 'العربية' },
+  { id: 'he', name: 'עברית' },
+  { id: 'zh', name: '简体中文' },
 ];
 
 export const SAMPLES: Record<Locale, Sample> = {

@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { contrast, mix } from '../color/contrast.ts';
-import { hexToOklch, oklchToHex } from '../color/oklch.ts';
+import { mainColors } from '../color/fromImage.ts';
+import { channels, distance, hexToOklch, oklchToHex } from '../color/oklch.ts';
 import { auditPalette, notesFor } from './audit.ts';
 import { derivePalette } from './derive.ts';
-import { toCss, toTokensJson } from './exportTheme.ts';
-import { AI_CONNECT, EXAMPLES, fromHash, parseFont, parseHex, START, toHash, withoutShipped } from './settings.ts';
+import { toCss, toPasteCss, toTokensJson } from './exportTheme.ts';
+import {
+  ACTIVITY_GREY, AI_CONNECT, EXAMPLES, FONTS, fromHash, parseFont, parseHex, START, toHash, withoutShipped,
+} from './settings.ts';
 import type { Settings } from './settings.ts';
 import { COLOR_TOKENS, MODES, SHIPPED } from './tokens.ts';
 
@@ -74,9 +77,11 @@ describe('the audit', () => {
     assert.deepEqual(failures({ ...AI_CONNECT, overrides: { ...AI_CONNECT.overrides, light } }), []);
   });
 
-  it('says when a red brand could pass for an error', () => {
-    const notes = notesFor(derivePalette(themed({ brand: '#d62828' }), 'light'), 'light', '#d62828');
-    assert.deepEqual(notes.map((note) => note.id), ['error-like']);
+  it('says when a red brand makes working look like failing, and grey settles it', () => {
+    const ids = (settings: Settings) => notesFor(derivePalette(settings, 'light'), 'light', settings.brand)
+      .map((note) => note.id);
+    assert.deepEqual(ids(themed({ brand: '#d62828' })), ['activity-like-error']);
+    assert.deepEqual(ids(themed({ brand: '#d62828', signal: ACTIVITY_GREY })), ['button-like-error']);
   });
 
   it('says when dark mode had to lift the brand', () => {
@@ -95,6 +100,23 @@ describe('the exported theme', () => {
     }
   });
 
+  it('fits the paste version in 1500 characters', () => {
+    const longest = { ...START, scheme: 'auto' as const, font: FONTS.map(({ stack }) => stack)
+      .reduce((a, b) => (a.length > b.length ? a : b)) };
+    assert.ok(toPasteCss(longest, palettes).length <= 1500, String(toPasteCss(longest, palettes).length));
+  });
+
+  it('pastes dark values only where the owner asked for them', () => {
+    const [light, dark] = [`--aic-surface:${palettes.light.surface}`, `--aic-surface:${palettes.dark.surface}`];
+    const has = (scheme: Settings['scheme']) => {
+      const css = toPasteCss({ ...START, scheme }, palettes);
+      return [css.includes(light), css.includes(dark), css.includes('@media')];
+    };
+    assert.deepEqual(has('light'), [true, false, false]);
+    assert.deepEqual(has('dark'), [false, true, false]);
+    assert.deepEqual(has('auto'), [true, true, true]);
+  });
+
   it('writes valid design token JSON', () => {
     assert.equal(JSON.parse(toTokensJson(palettes)).aic.light.accent.$value, START.brand);
   });
@@ -110,6 +132,34 @@ describe('the exported theme', () => {
   });
 });
 
+describe('colours from a logo', () => {
+  const pixels = (...runs: [string, number, number?][]) => new Uint8ClampedArray(runs.flatMap(
+    ([hex, count, alpha = 255]) => Array.from({ length: count }, () => (
+      [...channels(hex).map((v) => Math.round(v * 255)), alpha])).flat()));
+
+  it('prefers the brand colour to the white around it and the black text', () => {
+    assert.equal(mainColors(pixels(['#ffffff', 800], ['#111111', 150], ['#0f6b4f', 50]))[0], '#0f6b4f');
+  });
+
+  it('leaves out the blends along the edges', () => {
+    assert.deepEqual(mainColors(pixels(['#ffffff', 500], ['#c2410c', 200], ['#e9b9a5', 9])), ['#c2410c']);
+  });
+
+  it('offers black for a black logo', () => {
+    assert.deepEqual(mainColors(pixels(['#ffffff', 900], ['#111111', 100])), ['#111111']);
+  });
+
+  it('ignores see-through pixels and finds nothing in an empty image', () => {
+    assert.deepEqual(mainColors(pixels(['#ff0000', 100, 0])), []);
+  });
+
+  it('returns colours that look different from each other', () => {
+    const found = mainColors(pixels(['#d62828', 100], ['#d92b2b', 90], ['#14213d', 80]));
+    assert.equal(found.length, 2);
+    assert.ok(distance(found[0]!, found[1]!) > 0.1);
+  });
+});
+
 describe('links and typed values', () => {
   it('brings back every example from its link', () => {
     for (const { settings } of EXAMPLES) {
@@ -119,7 +169,7 @@ describe('links and typed values', () => {
 
   it('opens a damaged link with what it can read', () => {
     assert.equal(fromHash('#radius=8'), null);
-    assert.deepEqual(fromHash('#brand=ffcc00&radius=900&tint=x&light.ink=zzz'),
+    assert.deepEqual(fromHash('#brand=ffcc00&radius=900&tint=x&light.ink=zzz&dark=maybe'),
       themed({ brand: '#ffcc00', radius: 32 }));
   });
 

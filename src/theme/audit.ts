@@ -29,33 +29,36 @@ export interface Check extends Pair {
 }
 
 export interface Note {
-  id: string;
+  id: 'pale' | 'button-like-error' | 'activity-like-error' | 'lifted';
   mode: Mode;
   text: string;
 }
 
+// Below this, two colours are close enough to be mistaken for each other.
+const LOOKALIKE = 0.12;
+
 const PAIRS: Pair[] = [
-  { id: 'text', label: 'Text on the chat', token: 'ink', on: (p) => p.surface, minimum: 4.5,
+  { id: 'text', label: 'Main text', token: 'ink', on: (p) => p.surface, minimum: 4.5,
     screen: 'answering', selector: '.aic-head-title' },
   { id: 'question', label: 'The visitor\'s question', token: 'ink', on: questionFill, minimum: 4.5,
     screen: 'answering', selector: '.aic-question' },
-  { id: 'placeholder', label: 'Placeholder in the question box', token: 'muted', on: (p) => p.surface, minimum: 4.5,
+  { id: 'placeholder', label: 'Hint in the question box', token: 'muted', on: (p) => p.surface, minimum: 4.5,
     screen: 'answering', selector: '.aic-field' },
-  { id: 'model', label: 'Model name in the header', token: 'muted', on: questionFill, minimum: 4.5,
+  { id: 'model', label: 'Name of the AI model', token: 'muted', on: questionFill, minimum: 4.5,
     screen: 'answering', selector: '.aic-account-model' },
-  { id: 'connect', label: 'Text in the sign in box', token: 'muted', on: (p) => p.ground, minimum: 4.5,
+  { id: 'connect', label: 'Small text in the sign in box', token: 'muted', on: (p) => p.ground, minimum: 4.5,
     screen: 'welcome', selector: '.aic-connect-card' },
-  { id: 'button', label: 'Label on the main button', token: 'accent-ink', on: (p) => p.accent, minimum: 4.5,
+  { id: 'button', label: 'Button text', token: 'accent-ink', on: (p) => p.accent, minimum: 4.5,
     screen: 'approval', selector: '.aic-approval-button[data-primary]' },
   { id: 'field', label: 'Outline of the question box', token: 'field-edge', on: (p) => p.surface, minimum: 3,
     screen: 'answering', selector: '.aic-field' },
-  { id: 'tool', label: 'Light on a running tool', token: 'cyan', on: (p) => p.halo, minimum: 3,
+  { id: 'tool', label: 'Dot that shows work in progress', token: 'cyan', on: (p) => p.halo, minimum: 3,
     screen: 'answering', selector: '.aic-tool-light' },
-  { id: 'live', label: 'Approval edge and typing caret', token: 'cyan', on: (p) => p.surface, minimum: 3,
+  { id: 'live', label: 'Typing cursor and approval edge', token: 'cyan', on: (p) => p.surface, minimum: 3,
     screen: 'approval', selector: '.aic-approval' },
-  { id: 'focus', label: 'Keyboard focus ring', token: 'focus', on: (p) => p.surface, minimum: 3,
+  { id: 'focus', label: 'Outline for keyboard users', token: 'focus', on: (p) => p.surface, minimum: 3,
     screen: 'approval', selector: '.aic-approval-button' },
-  { id: 'error', label: 'Error message', token: 'danger', on: errorFill, minimum: 4.5,
+  { id: 'error', label: 'Error messages', token: 'danger', on: errorFill, minimum: 4.5,
     screen: 'problem', selector: '.aic-error' },
 ];
 
@@ -71,13 +74,20 @@ export function auditPalette(palette: Palette, mode: Mode): Check[] {
 export function notesFor(palette: Palette, mode: Mode, brand: string): Note[] {
   const notes: Note[] = [];
   if (contrast(palette.accent, palette.surface) < 3) {
-    notes.push({ id: 'pale', mode, text: 'Buttons are close to the background, so people find them by their label.' });
+    notes.push({ id: 'pale', mode,
+      text: 'Your colour is close to the background, so visitors will find buttons by their text.' });
   }
-  if (distance(palette.accent, palette.danger) < 0.12) {
-    notes.push({ id: 'error-like', mode, text: 'Buttons and errors look alike. Keep the wording of errors clear.' });
+  // The activity colour comes first, since it can be changed without touching the brand.
+  if (distance(palette.cyan, palette.danger) < LOOKALIKE) {
+    notes.push({ id: 'activity-like-error', mode,
+      text: 'The chat shows errors in red. In your red, a chat that is working can look like one that failed.' });
+  } else if (distance(palette.accent, palette.danger) < LOOKALIKE) {
+    notes.push({ id: 'button-like-error', mode,
+      text: 'Your buttons and the chat\'s errors are both red. Visitors will tell them apart by the words.' });
   }
   if (mode === 'dark' && distance(palette.accent, brand) > 0.02) {
-    notes.push({ id: 'lifted', mode, text: `Buttons use ${palette.accent} in place of ${brand}.` });
+    notes.push({ id: 'lifted', mode,
+      text: 'On dark, your colour is a little lighter. Otherwise the buttons would sink into the background.' });
   }
   return notes;
 }

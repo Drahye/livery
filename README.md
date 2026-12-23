@@ -1,8 +1,12 @@
 # Livery
 
-Fit [AI Connect](https://github.com/tensorpass/aiconnect)'s chat to your brand. Give it one colour. It works out the light and dark themes, shows them on AI Connect's own components, checks the contrast and gives you the CSS.
+Make the AI chat on your website look like yours. For sites that use [AI Connect](https://github.com/tensorpass/aiconnect). No code needed.
 
-![Livery with a yellow brand, showing the chat's first visit in light and dark](docs/images/yellow-first-visit.jpg)
+1. Pick your colour, or take it from your logo.
+2. Choose a style and watch a real chat change.
+3. Copy the design and follow the steps for WordPress or Shopify, or send it to whoever looks after your website.
+
+![Livery, with three steps around a live chat](docs/images/after.jpg)
 
 This is an independent project. It is not made or endorsed by TensorPass.
 
@@ -23,25 +27,26 @@ Then open http://localhost:4710.
 | `npm run lint` | ESLint |
 | `npm run build` | Type check and production build in `dist` |
 
-## Use the theme
+## For developers
 
-Copy the CSS from the Code tab into a stylesheet loaded after `@tensorpass/aiconnect-react/styles.css`. Set `data-aic-theme` to `light`, `dark` or `auto` on your page.
+Choose "I write the code" in step 3 for a stylesheet to load after `@tensorpass/aiconnect-react/styles.css`, or for design tokens as JSON. Set `data-aic-theme` to `light`, `dark` or `auto` on your page.
 
-The address bar holds the whole theme, so a copied link opens the same one.
+The address bar holds the whole design, so a copied link opens the same one.
 
 ## How it is laid out
 
 | Folder | What it holds |
 | --- | --- |
-| `src/color` | OKLCH conversion and contrast |
+| `src/color` | OKLCH conversion, contrast, colours from a logo |
 | `src/theme` | Tokens, the rules that work them out, the checks and the export |
 | `src/preview` | AI Connect's components at four moments, in five languages |
 | `src/studio` | The interface |
-| `docs` | The [brief](docs/brief.md) and the [case study](docs/case-study.md) |
+| `docs` | The [brief](docs/brief.md), [audit](docs/audit.md), [case study](docs/case-study.md) and [user test plan](docs/user-test.md) |
 
 ## Limits
 
 - Checked against AI Connect 0.1.26. A test fails if a newer version changes its default colours.
+- The WordPress and Shopify steps come from documentation and guides. They have not been walked through in a live admin.
 - The header, question bubble and error in the preview are rebuilt with AI Connect's class names, because the package does not export them.
 - The Arabic, Hebrew, Chinese and French sample sentences have not been reviewed by native speakers.
 

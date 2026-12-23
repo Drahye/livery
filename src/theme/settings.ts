@@ -3,6 +3,10 @@ import type { ColorToken, Mode, Palette } from './tokens.ts';
 
 export type Overrides = Record<Mode, Partial<Palette>>;
 
+// When the chat is dark: never, when the visitor's device is, or always.
+export type Scheme = 'light' | 'auto' | 'dark';
+const SCHEMES: Scheme[] = ['light', 'auto', 'dark'];
+
 export interface Settings {
   brand: string;
   // The colour that means "working on it". Null follows the brand.
@@ -11,39 +15,47 @@ export interface Settings {
   tint: number;
   radius: number;
   font: string;
+  scheme: Scheme;
   // Tokens set by hand. They win over the worked out value.
   overrides: Overrides;
 }
 
 export const RADIUS_MAX = 32;
 
+// The modes a visitor can meet. The studio shows and checks these, and no others.
+export const modesOf = (scheme: Scheme): Mode[] => (scheme === 'auto' ? MODES : [scheme]);
+
 export const FONTS = [
-  { name: 'Your site\'s font', stack: 'inherit' },
-  { name: 'System sans', stack: 'system-ui, sans-serif' },
+  { name: 'Same as my website', stack: 'inherit' },
+  { name: 'Modern', stack: 'system-ui, sans-serif' },
   { name: 'Rounded', stack: 'ui-rounded, \'SF Pro Rounded\', Nunito, system-ui, sans-serif' },
-  { name: 'Serif', stack: 'ui-serif, Georgia, \'Times New Roman\', serif' },
-  { name: 'Mono', stack: 'ui-monospace, Menlo, Consolas, monospace' },
+  { name: 'Classic', stack: 'ui-serif, Georgia, \'Times New Roman\', serif' },
+  { name: 'Typewriter', stack: 'ui-monospace, Menlo, Consolas, monospace' },
 ];
 
+// Stands in for the brand while the chat works, when the brand itself reads as an error.
+export const ACTIVITY_GREY = '#555555';
+
 const base: Omit<Settings, 'brand'> = {
-  signal: null, tint: 40, radius: 20, font: 'system-ui, sans-serif', overrides: { light: {}, dark: {} },
+  signal: null, tint: 40, radius: 16, font: 'inherit', scheme: 'light', overrides: { light: {}, dark: {} },
 };
 
 export const START: Settings = { ...base, brand: '#0f6b4f' };
 
 export const AI_CONNECT: Settings = {
-  brand: '#0b0d12', signal: '#0ab9f7', tint: 40, radius: 24, font: 'inherit',
+  brand: '#0b0d12', signal: '#0ab9f7', tint: 40, radius: 24, font: 'inherit', scheme: 'light',
   overrides: { light: { ...SHIPPED.light }, dark: { ...SHIPPED.dark } },
 };
 
-// Each starting point is a colour that breaks a careless theme in its own way.
-export const EXAMPLES: { name: string; reason: string; settings: Settings }[] = [
-  { name: 'Bottle green', reason: 'A colour that behaves', settings: START },
-  { name: 'Taxi yellow', reason: 'White text disappears on it', settings: { ...base, brand: '#ffc800', radius: 8 } },
-  { name: 'Night navy', reason: 'Vanishes in dark mode', settings: { ...base, brand: '#14213d', radius: 12 } },
-  { name: 'Signal red', reason: 'Looks like an error', settings: { ...base, brand: '#d62828', radius: 16 } },
-  { name: 'Pale mint', reason: 'Barely visible on white', settings: { ...base, brand: '#b8f2d8', radius: 28 } },
-  { name: 'AI Connect', reason: 'The values it ships with', settings: AI_CONNECT },
+// Each one breaks a careless theme in its own way: white text disappears on yellow, navy vanishes in dark mode, red
+// looks like an error, mint barely shows on white. The last is what AI Connect ships.
+export const EXAMPLES: { name: string; settings: Settings }[] = [
+  { name: 'Bottle green', settings: START },
+  { name: 'Taxi yellow', settings: { ...base, brand: '#ffc800' } },
+  { name: 'Night navy', settings: { ...base, brand: '#14213d' } },
+  { name: 'Signal red', settings: { ...base, brand: '#d62828' } },
+  { name: 'Pale mint', settings: { ...base, brand: '#b8f2d8' } },
+  { name: 'AI Connect\'s own look', settings: AI_CONNECT },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/;
@@ -73,12 +85,24 @@ export function withoutShipped(overrides: Overrides): Overrides {
   return { light: own('light'), dark: own('dark') };
 }
 
+// Hands tokens back to the studio, which works them out again.
+export function release(tokens: { token: ColorToken; mode: Mode }[]) {
+  return (settings: Settings): Settings => {
+    const overrides = { light: { ...settings.overrides.light }, dark: { ...settings.overrides.dark } };
+    for (const { token, mode } of tokens) {
+      delete overrides[mode][token];
+    }
+    return { ...settings, overrides };
+  };
+}
+
 export function toHash(settings: Settings): string {
   const params = new URLSearchParams({
     brand: settings.brand.slice(1),
     tint: String(settings.tint),
     radius: String(settings.radius),
     font: settings.font,
+    dark: settings.scheme,
   });
   if (settings.signal) {
     params.set('signal', settings.signal.slice(1));
@@ -121,6 +145,7 @@ export function fromHash(hash: string): Settings | null {
     tint: numberFrom(params.get('tint'), 100, START.tint),
     radius: numberFrom(params.get('radius'), RADIUS_MAX, START.radius),
     font: parseFont(params.get('font') ?? '') ?? START.font,
+    scheme: SCHEMES.find((scheme) => scheme === params.get('dark')) ?? START.scheme,
     overrides,
   };
 }

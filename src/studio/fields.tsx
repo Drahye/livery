@@ -21,7 +21,7 @@ export function ColorField({ label, value, onChange, hideLabel }: ColorFieldProp
         <input type="color" aria-label={`${label}, picker`} value={value}
           onChange={(event) => onChange(event.target.value)} />
         <input id={id} type="text" spellCheck={false} autoComplete="off" value={draft ?? value}
-          aria-invalid={invalid}
+          aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
           onChange={(event) => {
             setDraft(event.target.value);
             const hex = parseHex(event.target.value);
@@ -43,6 +43,7 @@ export function ColorField({ label, value, onChange, hideLabel }: ColorFieldProp
             setDraft(null);
           }} />
       </div>
+      {invalid ? <p id={`${id}-error`} className="error">Colour codes look like #0F6B4F.</p> : null}
     </div>
   );
 }
@@ -52,11 +53,10 @@ interface RangeFieldProps {
   value: number;
   max: number;
   unit: string;
-  hint: string;
   onChange: (value: number) => void;
 }
 
-export function RangeField({ label, value, max, unit, hint, onChange }: RangeFieldProps) {
+export function RangeField({ label, value, max, unit, onChange }: RangeFieldProps) {
   const id = useId();
   return (
     <div className="field">
@@ -64,33 +64,35 @@ export function RangeField({ label, value, max, unit, hint, onChange }: RangeFie
         <label htmlFor={id} className="label">{label}</label>
         <output htmlFor={id}>{value}{unit}</output>
       </div>
-      <input id={id} type="range" min={0} max={max} value={value} aria-describedby={`${id}-hint`}
+      <input id={id} type="range" min={0} max={max} value={value}
         onChange={(event) => onChange(event.target.valueAsNumber)} />
-      <p id={`${id}-hint`} className="hint">{hint}</p>
     </div>
   );
 }
 
 interface ChoiceProps<T extends string> {
   legend: string;
-  options: { id: T; label: string; name?: string }[];
+  options: { id: T; label: string }[];
+  // May be none of the options, when a slider set something in between.
   value: T;
   onChange: (value: T) => void;
+  showLegend?: boolean;
 }
 
 // One choice out of a few. Radio buttons underneath, so arrow keys and screen readers work without extra code.
-export function Choice<T extends string>({ legend, options, value, onChange }: ChoiceProps<T>) {
+export function Choice<T extends string>({ legend, options, value, onChange, showLegend }: ChoiceProps<T>) {
   const group = useId();
   return (
     <fieldset className="choice">
-      <legend className="hidden">{legend}</legend>
-      {options.map(({ id, label, name }) => (
-        <label key={id} title={name}>
-          <input type="radio" name={group} value={id} checked={id === value} aria-label={name}
-            onChange={() => onChange(id)} />
-          <span>{label}</span>
-        </label>
-      ))}
+      <legend className={showLegend ? 'label' : 'hidden'}>{legend}</legend>
+      <div>
+        {options.map(({ id, label }) => (
+          <label key={id}>
+            <input type="radio" name={group} value={id} checked={id === value} onChange={() => onChange(id)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }

@@ -1,5 +1,5 @@
 /* The studio is grey on purpose. A coloured surround changes how the colour next to it looks, so the only colours on
-   screen are the ones being chosen, plus one marker for "look here" and one for a failed check. */
+   screen are the ones being chosen, plus one marker for "look here" and one for something hard to see. */
 
 :root {
   --bg: #ededed;
@@ -27,7 +27,7 @@ body {
 
 .studio {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / 272px minmax(0, 1fr) 336px;
+  grid-template: auto minmax(0, 1fr) / 304px minmax(0, 1fr) 336px;
   height: 100dvh;
 }
 
@@ -36,7 +36,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 20px;
+  padding: 10px 24px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -44,7 +44,7 @@ body {
 .top h1 {
   margin: 0;
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -54,18 +54,40 @@ body {
   color: var(--soft);
 }
 
+.button.to-add {
+  display: none;
+}
+
 /* Shared controls. They are matched inside the studio's own regions only: a rule on every button would also restyle
    the chat in the preview, which has to look as it will on the site. */
 
-:where(.top, .controls, .stage-bar, .inspector) :is(button, input, select, pre):focus-visible,
-.choice :focus-visible + span {
+:where(.top, .controls, .stage-bar, .result) :is(button, input, select, textarea, pre, summary, a):focus-visible,
+.choice :focus-visible + span,
+.logo :focus-within {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
-:where(.top, .controls, .stage-bar, .inspector) :is(button, input, select) {
+:where(.top, .controls, .stage-bar, .result) :is(button, input, select, textarea) {
   font: inherit;
   color: inherit;
+}
+
+:where(.controls, .result) :is(h2, h3, p) {
+  margin: 0;
+}
+
+:where(.controls, .result) h2 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+:where(.controls, .result) small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .hidden {
@@ -78,25 +100,33 @@ body {
 }
 
 .label {
-  margin: 0;
-  font-size: 13px;
+  padding: 0;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.hint {
-  margin: 0;
+:where(.controls, .result) .hint {
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 12px;
+}
+
+.error {
+  color: var(--fail);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .button {
-  min-height: 32px;
+  display: inline-grid;
+  place-items: center;
+  min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--field);
-  font-size: 13px;
+  color: var(--text);
   font-weight: 550;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -107,26 +137,36 @@ body {
 
 .button:disabled {
   border-color: var(--line);
-  color: #767676;
   background: transparent;
+  color: #767676;
   cursor: default;
 }
 
-.button-main {
-  border-color: var(--text);
-  background: var(--text);
+.button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--marker);
 }
 
 .button.button-main {
+  border-color: var(--text);
+  background: var(--text);
   color: #ffffff;
 }
 
 .choice {
-  display: flex;
+  display: grid;
   min-width: 0;
   margin: 0;
-  padding: 2px;
+  padding: 0;
   border: 0;
+}
+
+.choice > .label {
+  margin-bottom: 6px;
+}
+
+.choice > div {
+  display: flex;
+  padding: 2px;
   border-radius: 8px;
   background: #dedede;
 }
@@ -148,12 +188,10 @@ body {
 .choice span {
   display: grid;
   place-items: center;
-  min-width: 36px;
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 12px;
   border-radius: 6px;
   color: #4a4a4a;
-  font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -164,33 +202,73 @@ body {
   box-shadow: 0 0 0 1px var(--edge);
 }
 
-/* Settings */
+select,
+.text-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--field);
+}
+
+input[type='range'],
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--text);
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+}
+
+:is(.swatches, .failures, .checks, .tokens) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Design */
 
 .controls {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 20px;
+  padding: 24px;
   overflow-y: auto;
   border-right: 1px solid var(--line);
   background: var(--panel);
 }
 
-.field,
-.color-field {
+.step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.step + .step {
+  margin-top: 32px;
+}
+
+.field,
+.color-field,
+.logo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+
+.logo {
+  margin-top: -6px;
 }
 
 .field-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
 }
 
 .field-head output {
   color: var(--soft);
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -200,10 +278,6 @@ body {
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--field);
-}
-
-.color-inputs:focus-within {
-  border-color: var(--text);
 }
 
 .color-inputs[data-invalid],
@@ -241,8 +315,6 @@ body {
   padding: 0 10px;
   border: 0;
   background: none;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 13px;
 }
 
 .color-inputs input[type='text']:focus {
@@ -254,102 +326,97 @@ body {
   outline-offset: 2px;
 }
 
-.controls > .color-field input[type='color'] {
-  width: 72px;
-  height: 48px;
+.controls > .step > .color-field input[type='color'] {
+  width: 104px;
+  height: 56px;
 }
 
-.controls > .color-field input[type='text'] {
-  font-size: 15px;
+.controls > .step > .color-field input[type='text'] {
+  font-size: 16px;
 }
 
-.field > .color-field {
-  margin-top: 8px;
+.swatches {
+  display: flex;
+  gap: 6px;
 }
 
-input[type='range'],
-input[type='checkbox'] {
-  accent-color: var(--text);
+.swatches button {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.25);
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-input[type='range'] {
-  width: 100%;
-  height: 24px;
+.swatches button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text);
+}
+
+.radios {
+  display: grid;
   margin: 0;
+  padding: 0;
+  border: 0;
 }
 
+.radios .label {
+  margin-bottom: 4px;
+}
+
+.radios label,
 .check {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 24px;
-  font-weight: 600;
-  font-size: 13px;
+  min-height: 30px;
+  cursor: pointer;
 }
 
+.radios input,
 .check input {
+  flex: none;
   width: 16px;
   height: 16px;
   margin: 0;
 }
 
-select,
-.text-input {
-  width: 100%;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--edge);
-  border-radius: 6px;
-  background: var(--field);
-}
-
-.examples,
-.notes,
-.checks,
-.tokens {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.examples {
-  margin: 6px -8px 0;
-}
-
-.examples button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  text-align: start;
+.more summary {
+  min-height: 24px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.examples button:hover {
-  background: #ebebeb;
+.more[open] summary {
+  margin-bottom: 12px;
 }
 
-.examples button[aria-pressed='true'] {
-  background: #e0e0e0;
+.controls .more {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 
-.examples i {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+:is(.tokens, .checks) > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-:where(.controls, .inspector) small {
-  display: block;
-  color: var(--soft);
-  font-size: 12px;
-  font-weight: 400;
+:is(.tokens, .checks) > li > span {
+  flex: 1 1 110px;
+}
+
+.tokens .color-field {
+  width: 124px;
+}
+
+.tokens .color-inputs input[type='color'] {
+  width: 32px;
 }
 
 /* Preview */
@@ -363,33 +430,48 @@ main {
 
 .stage-bar {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
   padding: 10px 16px;
 }
 
+.stage-bar select {
+  width: auto;
+}
+
 .stage {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
   min-height: 0;
+}
+
+.stage[data-count='2'] {
+  grid-template-columns: 1fr 1fr;
 }
 
 .stage-half {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 14px 24px 28px;
+  padding: 16px 24px;
   overflow-y: auto;
   background: var(--aic-ground);
   color: var(--aic-ink);
 }
 
+.stage[data-count='2'] .stage-half {
+  padding-inline: 14px;
+}
+
+/* Its own colours, so it stays readable whatever the theme does. */
 .stage-name {
-  margin: 0 0 14px;
-  color: var(--aic-muted);
-  font-size: 13px;
+  align-self: start;
+  margin: 0 0 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -399,192 +481,225 @@ main {
   margin: auto;
 }
 
-/* Results */
+.stage-status {
+  margin: 0;
+}
 
-.inspector {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-  padding: 16px 0 0;
+.stage-status:not(:empty) {
+  padding: 10px 16px;
+}
+
+/* Result */
+
+.result {
+  overflow-y: auto;
   border-left: 1px solid var(--line);
   background: var(--panel);
 }
 
-.inspector > .choice,
-.verdict {
-  margin-inline: 16px;
-}
-
-.verdict {
-  margin-block: 0;
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.verdict[data-fails] {
-  color: var(--fail);
-}
-
-.panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-  padding: 4px 16px 20px;
-  overflow-y: auto;
-}
-
-.panel-bar {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.notes {
+.readability,
+.add {
   display: grid;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: #e6e6e6;
-  font-size: 13px;
-}
-
-.checks > li,
-.tokens > li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.check-row {
-  flex: 1;
-  display: flex;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  min-width: 0;
-  padding: 8px 6px;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  text-align: start;
-  cursor: pointer;
+  padding: 24px;
 }
 
-.check-row:hover {
-  background: #ebebeb;
+.add {
+  border-top: 1px solid var(--line);
 }
 
-.check-row[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--marker);
+.add:focus,
+.readability h2:focus {
+  outline: none;
 }
 
-.check-row > span:not(.ratio) {
-  flex: 1;
+.readability h2:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
-.check-row > i {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35);
-  font-style: normal;
-  font-weight: 600;
-}
-
-.check-row > i > b {
-  width: 14px;
-  height: 14px;
-  border: 3px solid currentColor;
-  border-radius: 50%;
-}
-
-.ratio {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-[data-fails] > .check-row .ratio,
-[data-fails] > .check-row .ratio small {
+.readability h2[data-fails] {
   color: var(--fail);
-  font-weight: 600;
 }
 
-.tokens > li {
-  padding: 8px 0;
+.failures {
+  display: grid;
+  gap: 16px;
+}
+
+.failures li {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.tokens > li > span {
-  flex: 1 1 130px;
+.failures p {
+  flex: 1 0 100%;
 }
 
-.tokens code {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+.swap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--soft);
   font-size: 12px;
 }
 
-.tokens .color-inputs {
-  width: 122px;
+.swap i {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
 }
 
-.tokens .color-inputs input[type='color'] {
-  width: 32px;
-  height: 30px;
+.note {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #e6e6e6;
 }
 
-.inspector pre {
-  flex: 1 0 auto;
+.readability .more .hint {
+  margin-bottom: 8px;
+}
+
+.steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  min-height: 24px;
+  padding-left: 34px;
+  counter-increment: step;
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dedede;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.steps > li:first-child::before {
+  top: 6px;
+}
+
+.steps ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+
+.by-hand {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.result a {
+  color: inherit;
+}
+
+.result pre {
+  max-height: 320px;
   margin: 0;
   padding: 12px;
-  overflow-x: auto;
+  overflow: auto;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--field);
   font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-/* Smaller windows let the page scroll. The preview stays right under the settings it answers to. */
+/* The preview is why people are here, so the panels give way first. */
 
-@media (max-width: 1180px) {
+@media (max-width: 1400px) {
   .studio {
-    grid-template: auto auto auto / 272px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr) 304px;
+  }
+
+  .controls,
+  .readability,
+  .add {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .studio {
+    grid-template: auto minmax(0, 1fr) auto / 280px minmax(0, 1fr);
     height: auto;
   }
 
-  .inspector {
+  .button.to-add {
+    display: inline-grid;
+  }
+
+  .result {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     border: 0;
     border-top: 1px solid var(--line);
   }
 
-  .stage {
-    grid-template-columns: 1fr;
+  .add {
+    border: 0;
+  }
+
+  main {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
   }
 }
 
-@media (min-width: 900px) and (max-width: 1180px) {
-  .stage {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .stage-half {
-    padding-inline: 14px;
-  }
-}
+/* On a phone the chat stays pinned while the settings scroll under it, so every change can be seen. */
 
 @media (max-width: 720px) {
   .studio {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top,
+  main {
+    order: -1;
   }
 
   .top {
-    padding-inline: 16px;
+    gap: 6px;
+    padding: 8px 12px 8px 16px;
+  }
+
+  .top .button {
+    padding-inline: 10px;
   }
 
   .top p {
@@ -592,30 +707,71 @@ main {
     height: 0;
   }
 
-  .controls {
-    border: 0;
-    padding: 16px;
+  main {
+    z-index: 1;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
   }
 
-  .examples {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .stage-bar {
+    padding: 6px 12px;
+  }
+
+  .stage-bar .choice span {
+    padding-inline: 6px;
+  }
+
+  .stage-bar select {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding-inline: 6px;
+  }
+
+  .stage[data-count='2'] {
+    grid-template-columns: 88% 88%;
+    overflow-x: auto;
   }
 
   .stage-half {
-    padding-inline: 12px;
+    padding: 8px 12px;
   }
 
-  .stage-bar .choice {
-    width: 100%;
+  .stage-chat {
+    --aic-inline-height: 38dvh;
   }
 
-  .choice span {
-    min-height: 40px;
-    padding-inline: 8px;
+  .stage-name {
+    margin-bottom: 6px;
   }
 
+  .controls {
+    border: 0;
+    padding: 20px 16px;
+    overflow: visible;
+  }
+
+  .result {
+    display: block;
+  }
+
+  .readability,
+  .add {
+    padding: 24px 16px;
+    scroll-margin-top: calc(38dvh + 70px);
+  }
+
+  .add {
+    border-top: 1px solid var(--line);
+  }
+
+  .choice span,
   .button {
     min-height: 40px;
+  }
+
+  .swatches button {
+    width: 40px;
+    height: 40px;
   }
 }

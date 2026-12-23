@@ -1,74 +1,91 @@
-# Livery: one brand colour in, a readable chat theme out
+# Livery: make your website's AI chat look like yours
 
-A theme studio for AI Connect, the open source SDK that puts an AI chat on a website and runs it on the visitor's own AI account.
+AI Connect is an open source SDK that puts an AI chat on a website and runs it on the visitor's own AI account. Livery lets the owner of that website match the chat to their brand, without knowing any code.
 
 **Role:** product design and build, solo, with Claude Code. **Status:** working prototype, not yet tested with users.
 
+![Livery, with three steps around a live chat](images/after.jpg)
+
 ## The problem
 
-A site that adds AI Connect wants the chat to look like its own. The SDK allows this through `--aic-*` custom properties, 17 of them colours. Reading the code and the issues showed where it goes wrong.
+A shop owner can add AI Connect's chat with a WordPress plugin. To change its colours, they have to write CSS for 17 names such as `--aic-halo`. Reading the code and the issues showed three more traps:
 
-- **The names describe the SDK, not your brand.** Which token colours the ring behind a running tool? It is `halo`.
-- **Dark mode breaks quietly.** The README's example sets light colours on `:root`. Loaded after the SDK's styles, they win in dark mode too. Another designer reported this in issue #938.
-- **The defaults have a gap.** The light cyan is 2.26:1 on white. It draws the typing caret and the tool light, the two signs that the chat is still working.
+- **Dark mode breaks quietly.** The README's example sets light colours that also win in dark mode. Another designer reported this in issue #938.
+- **The defaults have a gap.** The light cyan is 2.26:1 on white, and it draws the two signs that the chat is still working.
+- **The plugin has no dark setting.** CSS that relies on AI Connect's dark mode switch does nothing there.
 
-## What I set out to do
+## I built the wrong thing first
 
-Someone with a brand colour and no knowledge of the tokens should leave with a theme they can paste, and know it is readable. The full scope and what I left out are in the [brief](brief.md).
+The first version was for designers. One colour in, 34 colours out, 22 contrast ratios down the side, and a tab of CSS. It worked, and all its tests passed.
+
+![The first version: contrast ratios, tokens and code](images/before.jpg)
+
+Then I reviewed it by using it, and wrote down [18 problems](audit.md). Most had one cause: it assumed the person knew what a token, a ratio and a stylesheet were. The people adding this plugin run shops.
+
+So I kept the engine and redesigned what sits on top.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Type a colour code | Take it from my logo | Everyone has their logo |
+| Light and dark, always | "Does your website have a dark version?" | Most owners need one |
+| "Brand in the greys: 40%" | Background: Plain, Soft, Tinted | Something to compare, with no number to pick |
+| "2 of 22 contrast checks fail" | "2 things are hard to see" and Fix all | Says what is wrong for visitors |
+| A tab with CSS | Steps for WordPress or Shopify, or a message to forward | The job is done when the website changes |
+| 17 tokens in a main tab | Under More control | Still there for people who want it |
 
 ## Options I turned down
 
-**A form for all 34 values** (17 colours, twice). It is honest about the SDK and useless to the person filling it in. It survives as the Tokens tab, for fine tuning.
+**A quick mode and an expert mode.** People have to rate themselves before they start. One path with extra controls folded away does the same job.
 
-**A light and dark switch.** Standard, and the reason dark mode breaks: you look at one at a time. Livery shows both, always.
+**A step by step wizard.** It would hide the chat's reaction to each choice, and that reaction is what makes choosing easy.
 
-**Correcting the brand colour.** Many generators darken yellow until white text passes. A brand colour is not the tool's to change. In light mode it stays exact and the text on it adapts.
+**Correcting the brand colour.** Many generators darken yellow until white text passes. In light mode the colour stays exact, and the text on it adapts.
 
-## How it works
+## How the colours work
 
 Backgrounds come first. Everything drawn on them starts at a natural lightness and moves only as far as its contrast needs. This happens in OKLCH, where equal steps look equal, so one rule serves navy and yellow.
 
-Four colours shaped the rules, and they are in the tool as examples:
-
 | Colour | What it breaks | What happens |
 | --- | --- | --- |
-| Taxi yellow | White labels disappear | Labels turn near black. The caret darkens to ochre. |
-| Night navy | Buttons vanish in dark mode | Dark mode lifts it to a readable blue, and says so. |
-| Signal red | Buttons look like errors | A note, not a failure. Only the wording can solve it. |
-| Pale mint | Buttons fade into white | A note that people will find them by their label. |
+| Yellow | White text disappears | The text turns near black |
+| Navy | Buttons vanish on dark | It gets lighter there, and Livery says so |
+| Red | A chat at work looks like one that failed | Livery explains it and offers grey while the chat works |
+| Mint | Buttons fade into white | A note that people will find them by their text |
 
-![A navy brand in Arabic: the approval card reads right to left in light and dark](images/navy-arabic.jpg)
+![A navy brand in Arabic, right to left, in light and dark](images/navy-arabic.jpg)
 
 ## Details that matter
 
-**A failed check shows you where.** Choosing one moves the preview to the right screen and outlines the element. Fix changes that colour and leaves the rest.
+**A problem shows you where it is.** Show me opens the right moment of the chat and outlines the spot. Fix it shows the colour before and after, so nothing changes behind your back.
 
-![Two failed checks on the shipped values, with the tool light outlined in the preview](images/checks-failing.jpg)
+![Two things that are hard to see, with one outlined in the chat](images/hard-to-see.jpg)
 
-**The interface is grey.** A coloured surround changes how you read the colour next to it.
+**On a phone the chat stays pinned.** In the first version it sat below the settings, so you changed colours you could not see.
 
-**The preview uses the exported stylesheet.** There is no second version that could look right while the export is wrong.
+**The logo is not uploaded.** The browser reads it, and Livery says so where people choose the file.
 
-**The languages are real.** The preview runs in English, French, Arabic, Hebrew and Chinese, with the SDK's own copy and direction.
+**There is a way back.** Undo for every choice, and one sentence on how to remove the design from the website.
 
 ## A mistake worth keeping
 
-In the first build, the Stop button had dark text on dark green. The theme was correct. My own button styles were reaching into the preview and recolouring it. The checks passed because they compare tokens, not pixels. I limited the studio's styles to the studio, and learned that a preview has to be looked at even when every check is green.
+In the first build, the Stop button had dark text on dark green. The theme was correct. My own button styles were reaching into the preview and recolouring it. The checks passed because they compare colours on paper. A preview has to be looked at even when every check is green.
 
 ## What I checked
 
-- 216 brand colours, at no tint and full tint, pass all 22 contrast checks.
-- The shipped AI Connect colours fail exactly two, both from the light cyan.
-- An axe scan of the four screens, across four brands and four languages, reported one minor issue: the two previews carry the same name, since they are the same chat twice.
-- Layout at 1440, 1024 and 390 pixels wide.
+- 216 brand colours pass every contrast check, in light and dark.
+- The pasted design works on AI Connect's own web component, the one the WordPress plugin uses, on a plain page. It took the colours, the corners and the page's font.
+- The design to paste stays under 1,500 characters. Shopify's box is limited, and guides put it at that size.
+- An axe scan of every moment reported one minor issue: the light and dark previews carry the same name.
+- Layout at 390, 1024, 1280 and 1440 pixels wide. Undo and Fix by keyboard.
 
 ## What I do not know yet
 
-- **Whether people understand it.** The first test: give five site owners their own brand colour and ask for a finished theme. I want to see if they look at dark mode, and if they trust Fix.
-- **Whether the sample sentences read naturally.** Native speakers have not reviewed them.
-- **How it should work on a phone.** It fits, but the preview sits below the settings, so you cannot see a change as you make it.
+- **Whether an owner can finish alone.** The [test plan](user-test.md) is ready. I expect the paste step to be the hardest.
+- **How the steps hold up in a live WordPress or Shopify admin.** I wrote them from documentation and guides, and have not walked through them.
+- **Whether the sample sentences read naturally** in French, Arabic, Hebrew and Chinese.
 
 ## What I would ask the AI Connect team
 
-- Radius tokens for bubbles, buttons and the question box. Today a site with square corners gets a square frame around round contents.
+- **A colour setting in the plugin itself.** It would remove the paste step, the weakest part of this design.
+- Radius tokens for bubbles, buttons and the question box. Today square corners only reach the frame.
 - A darker default for the light cyan.
