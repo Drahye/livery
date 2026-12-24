@@ -1,7 +1,7 @@
 import { channels, linearChannels, oklchToHex, toHex } from './oklch.ts';
 import type { Oklch } from './oklch.ts';
 
-export function luminance(hex: string): number {
+function luminance(hex: string): number {
   const [r, g, b] = linearChannels(hex);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }

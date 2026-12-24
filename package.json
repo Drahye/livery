@@ -2,7 +2,9 @@
   "name": "livery",
   "version": "0.1.0",
   "private": true,
-  "description": "Fit AI Connect's chat to a brand: one colour in, a checked light and dark theme out.",
+  "description": "Make the AI Connect chat on your website look like yours. No code needed.",
+  "homepage": "https://drahye.github.io/livery/",
+  "repository": "github:Drahye/livery",
   "license": "MIT",
   "type": "module",
   "engines": {

@@ -13,6 +13,14 @@ export const SITES = [
 ] as const;
 
 export type Site = typeof SITES[number]['id'];
+export type PasteSite = Exclude<Site, 'helper' | 'code'>;
+
+// TensorPass's own instructions for adding the chat.
+export const GUIDES: Record<PasteSite, string> = {
+  wordpress: 'https://tensorpass.app/docs/quickstart/wordpress',
+  shopify: 'https://tensorpass.app/docs/quickstart/shopify',
+  builder: 'https://github.com/tensorpass/aiconnect#readme',
+};
 
 export function textFor(site: Site, settings: Settings, palettes: Palettes, link: string): string {
   const paste = toPasteCss(settings, palettes);

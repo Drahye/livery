@@ -9,7 +9,7 @@ import type { Screen } from '../theme/audit.ts';
 import { SAMPLES } from './samples.ts';
 import type { Sample } from './samples.ts';
 
-export type SampleScreen = Exclude<Screen, 'welcome'>;
+type SampleScreen = Exclude<Screen, 'welcome'>;
 
 const SEARCH: ToolActivity = {
   call: { id: 'search', name: 'search_books', arguments: { mood: 'calm', pages: 300 } },

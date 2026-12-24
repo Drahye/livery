@@ -1,7 +1,7 @@
 import { COLOR_TOKENS, MODES, SHIPPED } from './tokens.ts';
 import type { ColorToken, Mode, Palette } from './tokens.ts';
 
-export type Overrides = Record<Mode, Partial<Palette>>;
+type Overrides = Record<Mode, Partial<Palette>>;
 
 // When the chat is dark: never, when the visitor's device is, or always.
 export type Scheme = 'light' | 'auto' | 'dark';

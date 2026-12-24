@@ -2,6 +2,8 @@
 
 Make the AI chat on your website look like yours. For sites that use [AI Connect](https://github.com/tensorpass/aiconnect). No code needed.
 
+**[Open Livery](https://drahye.github.io/livery/)** · [Read the case study](docs/case-study.md)
+
 1. Pick your colour, or take it from your logo.
 2. Choose a style and watch a real chat change, on a computer or on phones.
 3. Copy the design and follow the steps for your kind of website, or send it to whoever looks after it.

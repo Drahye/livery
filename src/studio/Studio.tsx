@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Locale } from '@tensorpass/aiconnect-react/parts';
 import { Stage } from '../preview/Stage.tsx';
 import type { View } from '../preview/Stage.tsx';
-import { LOCALES } from '../preview/samples.ts';
 import { auditPalette, notesFor } from '../theme/audit.ts';
 import type { Check, Note, Screen } from '../theme/audit.ts';
 import { derivePalette } from '../theme/derive.ts';
@@ -11,29 +10,17 @@ import { modesOf, release, toHash } from '../theme/settings.ts';
 import { AddToSite } from './AddToSite.tsx';
 import { Controls } from './Controls.tsx';
 import type { Change } from './Controls.tsx';
-import { Choice } from './fields.tsx';
 import type { StepState } from './fields.tsx';
 import { Guide } from './Guide.tsx';
-import { FROM_LINK, guideFor } from './progress.ts';
-import type { Act, Progress } from './progress.ts';
+import { guideFor } from './progress.ts';
+import type { Act } from './progress.ts';
 import { Readability } from './Readability.tsx';
-import { read, save, startFrom } from './saved.ts';
+import { read, startFrom } from './saved.ts';
 import { textFor } from './sites.ts';
-import type { Site } from './sites.ts';
+import { StageBar } from './StageBar.tsx';
 import { useCopied } from './useCopied.ts';
+import { useProgress } from './useProgress.ts';
 import { useSettings } from './useSettings.ts';
-
-const SCREENS: { id: Screen; label: string }[] = [
-  { id: 'welcome', label: 'Welcome' },
-  { id: 'answering', label: 'Answering' },
-  { id: 'approval', label: 'Ordering' },
-  { id: 'problem', label: 'Error' },
-];
-
-const VIEWS: { id: View; label: string }[] = [
-  { id: 'computer', label: 'Computer' },
-  { id: 'phone', label: 'Phone' },
-];
 
 // Controls of the second step. Changing one says that the owner has looked at the style.
 const STYLE = new Set(['tint', 'radius', 'font', 'scheme']);
@@ -43,10 +30,8 @@ const once = (notes: Note[]) => notes.filter((note, at) => notes.findIndex(({ id
 
 export function Studio() {
   const [start] = useState(() => startFrom(window.location.hash, read()));
-  const [progress, setProgress] = useState(start.progress);
-  const [back, setBack] = useState(start.back);
-  const [kept, setKept] = useState(start.back);
-  const { settings, change, undo, canUndo } = useSettings(start.settings, () => setProgress(FROM_LINK));
+  const { settings, change, undo, canUndo } = useSettings(start.settings);
+  const { progress, advance, back, kept } = useProgress(start, settings);
   const [screen, setScreen] = useState<Screen>('answering');
   const [view, setView] = useState<View>('computer');
   const [locale, setLocale] = useState<Locale>('en');
@@ -64,21 +49,10 @@ export function Studio() {
   const failing = checks.filter((check) => !check.passes);
   const notes = once(modes.flatMap((mode) => notesFor(palettes[mode], mode, settings.brand)));
   const design = toHash(settings);
+  // Not read from the address, which only changes after this has rendered.
+  const link = `${window.location.origin}${window.location.pathname}${design}`;
   const next = guideFor(progress, design, failing.length);
 
-  // Opening someone's link alone does not replace the design stored here. The first change does.
-  const touched = useRef(false);
-  useEffect(() => {
-    if (touched.current) {
-      setKept(save(settings, progress));
-    }
-  }, [settings, progress]);
-
-  const advance = (step: Partial<Progress>) => {
-    touched.current = true;
-    setBack(false);
-    setProgress((last) => ({ ...last, ...step }));
-  };
   const pickColour: Change = (control, update) => {
     advance({ colour: true });
     setShown(null);
@@ -96,7 +70,7 @@ export function Studio() {
     }
   };
 
-  const text = progress.site ? textFor(progress.site, settings, palettes, window.location.href) : '';
+  const text = progress.site ? textFor(progress.site, settings, palettes, link) : '';
   const hasCopied = () => advance({ colour: true, style: true, copied: design, done: false });
   const copyDesign = async () => {
     if (await copy(text)) {
@@ -105,7 +79,6 @@ export function Studio() {
       siteField.current?.scrollIntoView();
     }
   };
-  const chooseSite = (site: Site) => advance({ site, copied: null, done: false });
 
   const act = (id: Act) => {
     switch (id) {
@@ -147,7 +120,7 @@ export function Studio() {
         <p>{kept ? 'Your design is saved in this browser' : 'Make the AI chat on your website look like yours'}</p>
         <button type="button" className="button" onClick={undo} disabled={!canUndo}>Undo</button>
         <button type="button" className="button" title="Copies a link that opens this design"
-          onClick={() => void share(window.location.href)}>
+          onClick={() => void share(link)}>
           {{ idle: 'Share design', done: 'Link copied', failed: 'Use the address bar' }[shared]}
         </button>
       </header>
@@ -156,17 +129,11 @@ export function Studio() {
         chosen={progress.colour} states={[stateOf(1, progress.colour), stateOf(2, progress.style)]}
         logoField={logoField} styleStep={styleStep} />
       <main>
-        <div className="stage-bar">
-          <Choice legend="Show the chat" options={SCREENS} value={screen} onChange={(to) => {
+        <StageBar screen={screen} view={view} locale={locale} onView={setView} onLocale={setLocale}
+          onScreen={(to) => {
             setScreen(to);
             setShown(null);
           }} />
-          <Choice legend="Show it on" options={VIEWS} value={view} onChange={setView} />
-          <select aria-label="Preview language" value={locale}
-            onChange={(event) => setLocale(event.target.value as Locale)}>
-            {LOCALES.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </div>
         <Stage css={toCss(settings, palettes)} view={view} modes={modes} screen={screen} locale={locale}
           shown={shown} />
       </main>
@@ -174,7 +141,9 @@ export function Studio() {
         <Readability settings={settings} checks={checks} notes={notes} chosen={progress.colour} shown={shown}
           onShow={show} change={changeDesign} />
         <AddToSite text={text} palettes={palettes} progress={progress} state={stateOf(3, finished)} copied={copied}
-          siteField={siteField} onSite={chooseSite} onAddress={(address) => advance({ address })}
+          siteField={siteField}
+          onSite={(site) => advance({ site, copied: null, done: false })}
+          onAddress={(address) => advance({ address })}
           onCopy={() => void copyDesign()} onCopyByHand={hasCopied} />
       </div>
     </div>
