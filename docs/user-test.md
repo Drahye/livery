@@ -36,6 +36,7 @@ Read each one out, then stay quiet.
 | Two or more cannot say what to do after copying | Make the message to forward the first choice |
 | Two or more pick the wrong answer about a dark version | Show a picture of each answer |
 | Two or more press Fix without looking | Find out if they trust it or did not notice what changed |
+| Two or more never read the line at the top | Move each next step into its own section |
 | Nobody uses the logo button | Move the circles above it |
 
 ## Results

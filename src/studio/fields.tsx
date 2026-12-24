@@ -1,5 +1,30 @@
 import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 import { parseHex } from '../theme/settings.ts';
+
+export type StepState = 'done' | 'now' | 'later';
+
+interface StepTitleProps {
+  id?: string;
+  number: number;
+  state: StepState;
+  children: ReactNode;
+}
+
+export function StepTitle({ id, number, state, children }: StepTitleProps) {
+  return (
+    <h2 id={id} className="step-title" data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
+      <span className="badge">
+        {state === 'done' ? (
+          <svg width="12" height="12" viewBox="0 0 12 12" role="img" aria-label="Done">
+            <path d="m2.5 6.5 2.5 2.5 4.5-5.5" />
+          </svg>
+        ) : number}
+      </span>
+      {children}
+    </h2>
+  );
+}
 
 interface ColorFieldProps {
   label: string;

@@ -89,6 +89,7 @@ export function Stage({ css, view, modes, screen, locale, shown }: StageProps) {
       </div>
       <p className="stage-status" role="status">
         {stopped ? 'This is a preview, so that button is switched off. It will work on your website.' : null}
+        {!stopped && view === 'computer' ? 'An example shop. Your chat keeps its own words.' : null}
         {!stopped && view === 'phone' ? 'On phones, a pop-up chat fills the screen, so its corners are square.' : null}
       </p>
     </AiConnectProvider>

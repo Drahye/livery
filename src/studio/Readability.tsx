@@ -17,12 +17,14 @@ interface ReadabilityProps {
   settings: Settings;
   checks: Check[];
   notes: Note[];
+  // Whether the colours are the owner's. There is nothing to say about our example.
+  chosen: boolean;
   shown: Check | null;
   onShow: (check: Check | null) => void;
   change: Change;
 }
 
-export function Readability({ settings, checks, notes, shown, onShow, change }: ReadabilityProps) {
+export function Readability({ settings, checks, notes, chosen, shown, onShow, change }: ReadabilityProps) {
   const verdict = useRef<HTMLHeadingElement>(null);
   const failing = checks.filter((check) => !check.passes);
   const bothModes = new Set(checks.map((check) => check.mode)).size > 1;
@@ -34,10 +36,23 @@ export function Readability({ settings, checks, notes, shown, onShow, change }: 
     onShow(null);
     verdict.current?.focus();
   };
-  const showButton = (check: Check) => (
-    <button type="button" className="button" aria-pressed={isSame(shown, check)} aria-label={`Show me: ${place(check)}`}
-      onClick={() => onShow(isSame(shown, check) ? null : check)}>{isSame(shown, check) ? 'Hide' : 'Show me'}</button>
-  );
+  const showButton = (check: Check) => {
+    const on = isSame(shown, check);
+    const label = on ? 'Hide' : 'Show me';
+    return (
+      <button type="button" className="button" data-on={on || undefined} aria-label={`${label}: ${place(check)}`}
+        onClick={() => onShow(on ? null : check)}>{label}</button>
+    );
+  };
+
+  if (!chosen) {
+    return (
+      <section className="readability" aria-labelledby="verdict">
+        <h2 id="verdict">Easy to read?</h2>
+        <p className="hint">Pick your colour and Livery tells you here if visitors will struggle to see anything.</p>
+      </section>
+    );
+  }
 
   return (
     <section className="readability" aria-labelledby="verdict">
@@ -60,7 +75,7 @@ export function Readability({ settings, checks, notes, shown, onShow, change }: 
                   <i style={{ background: check.front }} /> to <i style={{ background: after }} />
                 </span>
                 {showButton(check)}
-                <button type="button" className="button" aria-label={`Fix ${place(check)}`}
+                <button type="button" className="button" aria-label={`Fix it: ${place(check)}`}
                   onClick={() => act('fix', release([check]))}>Fix it</button>
               </li>
             );

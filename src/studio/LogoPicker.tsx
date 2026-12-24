@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { RefObject } from 'react';
 import { mainColors } from '../color/fromImage.ts';
 
 const SIZE = 96;
@@ -24,7 +25,13 @@ async function colorsOf(file: File): Promise<string[]> {
   }
 }
 
-export function LogoPicker({ brand, onPick }: { brand: string; onPick: (hex: string) => void }) {
+interface LogoPickerProps {
+  brand: string;
+  field: RefObject<HTMLInputElement | null>;
+  onPick: (hex: string) => void;
+}
+
+export function LogoPicker({ brand, field, onPick }: LogoPickerProps) {
   const [found, setFound] = useState<string[]>([]);
   const [message, setMessage] = useState('');
 
@@ -43,7 +50,7 @@ export function LogoPicker({ brand, onPick }: { brand: string; onPick: (hex: str
   return (
     <div className="logo">
       <label className="button">
-        <input type="file" accept="image/*" className="hidden" onChange={(event) => {
+        <input ref={field} type="file" accept="image/*" className="hidden" onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) {
             void read(file);
@@ -56,7 +63,8 @@ export function LogoPicker({ brand, onPick }: { brand: string; onPick: (hex: str
       {found.length > 1 ? (
         <Swatches colors={found.map((hex) => ({ hex, name: hex, on: hex === brand }))} onPick={onPick} />
       ) : null}
-      <p className="hint" role="status">{message || 'Your logo is not uploaded anywhere.'}</p>
+      <p className="hint" role="status">{(found.length === 0 || found.includes(brand)) && message
+        ? message : 'Your logo is not uploaded anywhere.'}</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 // opens the same one.
 
 import { useCallback, useEffect, useState } from 'react';
-import { fromHash, START, toHash } from '../theme/settings.ts';
+import { fromHash, toHash } from '../theme/settings.ts';
 import type { Settings } from '../theme/settings.ts';
 
 const HISTORY = 100;
@@ -16,9 +16,10 @@ interface History {
   at: number;
 }
 
-export function useSettings() {
+// `onLink` runs when a link to another design is opened in this tab.
+export function useSettings(start: Settings, onLink: () => void) {
   const [history, setHistory] = useState<History>(() => (
-    { past: [], now: fromHash(window.location.hash) ?? START, control: '', at: 0 }));
+    { past: [], now: start, control: '', at: 0 }));
 
   const change = useCallback((control: string, update: (settings: Settings) => Settings) => {
     const at = Date.now();
@@ -60,11 +61,12 @@ export function useSettings() {
       const linked = fromHash(window.location.hash);
       if (linked) {
         change('link', () => linked);
+        onLink();
       }
     };
     window.addEventListener('hashchange', open);
     return () => window.removeEventListener('hashchange', open);
-  }, [change]);
+  }, [change, onLink]);
 
   return { settings: history.now, change, undo, canUndo: history.past.length > 0 };
 }

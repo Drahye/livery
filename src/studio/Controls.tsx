@@ -1,10 +1,13 @@
 import { useId, useState } from 'react';
+import type { RefObject } from 'react';
 import { EXAMPLES, FONTS, modesOf, parseFont, RADIUS_MAX, toHash, withoutShipped } from '../theme/settings.ts';
 import type { Scheme, Settings } from '../theme/settings.ts';
 import type { Palettes } from '../theme/exportTheme.ts';
 import { EveryColour } from './EveryColour.tsx';
-import { Choice, ColorField, RangeField } from './fields.tsx';
+import { Choice, ColorField, RangeField, StepTitle } from './fields.tsx';
+import type { StepState } from './fields.tsx';
 import { LogoPicker, Swatches } from './LogoPicker.tsx';
+import { ScreenPicker } from './ScreenPicker.tsx';
 
 export type Change = (control: string, update: (settings: Settings) => Settings) => void;
 
@@ -61,11 +64,19 @@ function FontField({ font, onChange }: { font: string; onChange: (font: string) 
 interface ControlsProps {
   settings: Settings;
   palettes: Palettes;
+  // Like `change`, for the colour that finishes the first step.
+  pickColour: Change;
   change: Change;
+  chosen: boolean;
+  states: [StepState, StepState];
+  logoField: RefObject<HTMLInputElement | null>;
+  styleStep: RefObject<HTMLDivElement | null>;
 }
 
-export function Controls({ settings, palettes, change }: ControlsProps) {
-  const setBrand = (brand: string) => change('brand',
+export function Controls({
+  settings, palettes, pickColour, change, chosen, states, logoField, styleStep,
+}: ControlsProps) {
+  const setBrand = (brand: string) => pickColour('brand',
     (last) => ({ ...last, brand, overrides: withoutShipped(last.overrides) }));
   const setTint = (tint: number) => change('tint',
     (last) => ({ ...last, tint, overrides: withoutShipped(last.overrides) }));
@@ -77,21 +88,22 @@ export function Controls({ settings, palettes, change }: ControlsProps) {
   return (
     <section className="controls" aria-label="Design">
       <div className="step">
-        <h2>1. Your colour</h2>
+        <StepTitle number={1} state={states[0]}>Your colour</StepTitle>
         <ColorField label="Main colour of your website" value={settings.brand} onChange={setBrand} />
-        <LogoPicker brand={settings.brand} onPick={setBrand} />
+        <LogoPicker brand={settings.brand} field={logoField} onPick={setBrand} />
+        <ScreenPicker onPick={setBrand} />
         <div className="field">
           <h3 className="label">Or try one of these</h3>
-          <Swatches onPick={(_, name) => change(`example ${name}`, () => (
+          <Swatches onPick={(_, name) => pickColour(`example ${name}`, () => (
             examples.find((example) => example.name === name)!.settings))}
             colors={examples.map(({ name, settings: example }) => ({
-              name, hex: example.signal ?? example.brand, on: toHash(example) === toHash(settings),
+              name, hex: example.signal ?? example.brand, on: chosen && toHash(example) === toHash(settings),
             }))} />
         </div>
       </div>
 
-      <div className="step">
-        <h2>2. Your style</h2>
+      <div className="step" ref={styleStep}>
+        <StepTitle number={2} state={states[1]}>Your style</StepTitle>
         <Choice legend="Background" showLegend options={BACKGROUNDS} value={String(settings.tint)}
           onChange={(tint) => setTint(Number(tint))} />
         <Choice legend="Corners" showLegend options={CORNERS} value={String(settings.radius)}
@@ -106,6 +118,8 @@ export function Controls({ settings, palettes, change }: ControlsProps) {
               {label}
             </label>
           ))}
+          <p className="hint">Not sure? Turn on dark mode on your phone and open your website. If it goes dark, the
+            answer is yes.</p>
         </fieldset>
       </div>
 

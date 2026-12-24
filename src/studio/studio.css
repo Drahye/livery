@@ -28,7 +28,7 @@ body {
 
 .studio {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / 304px minmax(0, 1fr) 336px;
+  grid-template: auto auto minmax(0, 1fr) / 304px minmax(0, 1fr) 336px;
   height: 100dvh;
 }
 
@@ -55,21 +55,59 @@ body {
   color: var(--soft);
 }
 
-.button.to-add {
-  display: none;
+/* What to do next. The darkest thing on the page, so it is found again after looking away. */
+.guide {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding: 9px 24px;
+  background: var(--text);
+  color: #ffffff;
+}
+
+.guide p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.guide b {
+  margin-right: 10px;
+  font-weight: 700;
+}
+
+.guide .row {
+  flex: none;
+}
+
+.guide .button {
+  border-color: #8f8f8f;
+  background: transparent;
+  color: #ffffff;
+}
+
+.guide .button:hover {
+  border-color: #ffffff;
+}
+
+.guide .button.button-main {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--text);
 }
 
 /* Shared controls. They are matched inside the studio's own regions only: a rule on every button would also restyle
    the chat in the preview, which has to look as it will on the site. */
 
-:where(.top, .controls, .stage-bar, .result) :is(button, input, select, textarea, pre, summary, a):focus-visible,
+:where(.top, .guide, .controls, .stage-bar, .result) :is(button, input, select, textarea, pre, summary, a):focus-visible,
 .choice :focus-visible + span,
 .logo :focus-within {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
-:where(.top, .controls, .stage-bar, .result) :is(button, input, select, textarea) {
+:where(.top, .guide, .controls, .stage-bar, .result) :is(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }
@@ -83,6 +121,42 @@ body {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dedede;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.badge svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.step-title[data-state='now'] .badge {
+  background: var(--text);
+  color: #ffffff;
+}
+
+.step-title[data-state='done'] .badge {
+  box-shadow: inset 0 0 0 1.5px var(--text);
+  background: none;
 }
 
 :where(.controls, .result) small {
@@ -144,7 +218,7 @@ body {
   cursor: default;
 }
 
-.button[aria-pressed='true'] {
+.button[data-on] {
   box-shadow: inset 0 0 0 2px var(--marker);
 }
 
@@ -380,6 +454,10 @@ input[type='range'] {
   border: 0;
 }
 
+.radios .hint {
+  margin-top: 4px;
+}
+
 .radios .label {
   margin-bottom: 4px;
 }
@@ -579,6 +657,7 @@ main {
 .readability,
 .add {
   display: grid;
+  align-content: start;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
@@ -663,33 +742,41 @@ main {
 
 .steps > li {
   position: relative;
-  min-height: 24px;
-  padding-left: 34px;
+  padding-left: 22px;
   counter-increment: step;
 }
 
+/* Plain numbers, so these do not look like the three steps of the page. */
 .steps > li::before {
-  content: counter(step);
+  content: counter(step) '.';
   position: absolute;
   left: 0;
-  top: -2px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #dedede;
-  font-size: 12px;
   font-weight: 700;
 }
 
-.steps > li:first-child::before {
-  top: 6px;
+.steps > li:has(> .button:first-child)::before {
+  top: 8px;
 }
 
 .steps ul {
-  margin: 4px 0 0;
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
   padding-left: 16px;
+}
+
+.address {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.address .text-input {
+  min-width: 0;
+}
+
+#trouble > * + * {
+  margin-top: 12px;
 }
 
 .by-hand {
@@ -732,7 +819,8 @@ main {
     grid-template-columns: 280px minmax(0, 1fr) 304px;
   }
 
-  .top {
+  .top,
+  .guide {
     padding-inline: 20px;
   }
 
@@ -749,8 +837,16 @@ main {
     height: auto;
   }
 
-  .button.to-add {
-    display: inline-grid;
+  /* The page scrolls from here on, so the guide stays at the bottom of the screen. */
+  .guide {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    order: 1;
+  }
+
+  .guide .row {
+    margin-left: auto;
   }
 
   .result {
@@ -806,6 +902,21 @@ main {
     background: var(--bg);
   }
 
+  .guide {
+    gap: 12px;
+    padding: 8px 12px 8px 16px;
+    font-size: 13px;
+  }
+
+  .guide b {
+    display: block;
+  }
+
+  .guide .row {
+    flex-direction: column;
+    gap: 6px;
+  }
+
   .stage-bar {
     gap: 6px;
     padding: 6px 12px;
@@ -830,6 +941,10 @@ main {
 
   .stage-chat {
     --aic-inline-height: 34dvh;
+  }
+
+  .stage-status:not(:empty) {
+    padding: 6px 16px;
   }
 
   .phone-room {
@@ -860,10 +975,15 @@ main {
     display: block;
   }
 
+  .step,
+  .add select,
+  #trouble {
+    scroll-margin-top: calc(34dvh + 176px);
+  }
+
   .readability,
   .add {
     padding: 24px 16px;
-    scroll-margin-top: calc(34dvh + 192px);
   }
 
   .add {
@@ -875,8 +995,12 @@ main {
     min-height: 40px;
   }
 
-  .steps > li:first-child::before {
-    top: 8px;
+  .steps > li:has(> .button:first-child)::before {
+    top: 10px;
+  }
+
+  .text-input {
+    height: 40px;
   }
 
   .swatches button {
