@@ -11,6 +11,7 @@
   --soft: #5c5c5c;
   --fail: #a8200d;
   --marker: #d6007a;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%231f1f1f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
 }
 
 * {
@@ -75,6 +76,7 @@ body {
 
 :where(.controls, .result) :is(h2, h3, p) {
   margin: 0;
+  text-wrap: pretty;
 }
 
 :where(.controls, .result) h2 {
@@ -166,7 +168,7 @@ body {
 
 .choice > div {
   display: flex;
-  padding: 2px;
+  padding: 3px;
   border-radius: 8px;
   background: #dedede;
 }
@@ -188,9 +190,9 @@ body {
 .choice span {
   display: grid;
   place-items: center;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 12px;
-  border-radius: 6px;
+  border-radius: 5px;
   color: #4a4a4a;
   font-weight: 550;
   white-space: nowrap;
@@ -206,10 +208,19 @@ select,
 .text-input {
   width: 100%;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--field);
+}
+
+/* The system arrow sits against the edge and ignores padding, so the studio draws its own. */
+select {
+  padding-right: 34px;
+  appearance: none;
+  background: var(--field) var(--chevron) no-repeat right 12px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 input[type='range'],
@@ -231,6 +242,13 @@ input[type='range'] {
 }
 
 /* Design */
+
+/* Positioned, so that visually hidden labels stay inside the part that scrolls. */
+.controls,
+.stage-half,
+.result {
+  position: relative;
+}
 
 .controls {
   padding: 24px;
@@ -291,6 +309,7 @@ input[type='range'] {
   height: 36px;
   padding: 0;
   border: 0;
+  border-right: 1px solid var(--line);
   background: none;
   cursor: pointer;
 }
@@ -312,7 +331,7 @@ input[type='range'] {
 .color-inputs input[type='text'] {
   flex: 1;
   width: 0;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
   background: none;
 }
@@ -337,13 +356,13 @@ input[type='range'] {
 
 .swatches {
   display: flex;
-  gap: 6px;
+  gap: 9px;
 }
 
 .swatches button {
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid rgb(0 0 0 / 0.25);
   border-radius: 50%;
@@ -351,7 +370,7 @@ input[type='range'] {
 }
 
 .swatches button[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text);
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--text);
 }
 
 .radios {
@@ -368,9 +387,9 @@ input[type='range'] {
 .radios label,
 .check {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: 8px;
-  min-height: 30px;
+  padding: 5px 0;
   cursor: pointer;
 }
 
@@ -379,13 +398,33 @@ input[type='range'] {
   flex: none;
   width: 16px;
   height: 16px;
-  margin: 0;
+  margin: 2px 0 0;
 }
 
 .more summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-height: 24px;
   font-weight: 600;
+  list-style: none;
   cursor: pointer;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--chevron);
+  transform: rotate(-90deg);
+}
+
+.more[open] summary::before {
+  transform: none;
 }
 
 .more[open] summary {
@@ -399,20 +438,21 @@ input[type='range'] {
 }
 
 :is(.tokens, .checks) > li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
-:is(.tokens, .checks) > li > span {
-  flex: 1 1 110px;
+.tokens .color-field {
+  width: 118px;
 }
 
-.tokens .color-field {
-  width: 124px;
+.tokens .button {
+  grid-column: 2;
+  min-height: 28px;
 }
 
 .tokens .color-inputs input[type='color'] {
@@ -460,14 +500,15 @@ main {
 }
 
 .stage[data-count='2'] .stage-half {
-  padding-inline: 14px;
+  padding-inline: 16px;
 }
 
 /* Its own colours, so it stays readable whatever the theme does. */
 .stage-name {
   align-self: start;
   margin: 0 0 8px;
-  padding: 2px 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--panel);
   color: var(--text);
@@ -535,6 +576,11 @@ main {
   gap: 8px;
 }
 
+.failures .button,
+.checks .button {
+  min-width: 82px;
+}
+
 .failures p {
   flex: 1 0 100%;
 }
@@ -588,7 +634,7 @@ main {
   content: counter(step);
   position: absolute;
   left: 0;
-  top: -1px;
+  top: -2px;
   display: grid;
   place-items: center;
   width: 24px;
@@ -620,6 +666,10 @@ main {
   gap: 8px;
 }
 
+.result p code {
+  font: 12px ui-monospace, Menlo, Consolas, monospace;
+}
+
 .result a {
   color: inherit;
 }
@@ -642,6 +692,10 @@ main {
 @media (max-width: 1400px) {
   .studio {
     grid-template-columns: 280px minmax(0, 1fr) 304px;
+  }
+
+  .top {
+    padding-inline: 20px;
   }
 
   .controls,
@@ -718,14 +772,15 @@ main {
   }
 
   .stage-bar .choice span {
-    padding-inline: 6px;
+    padding-inline: 5px;
   }
 
   .stage-bar select {
     flex: 1;
     min-width: 0;
-    height: 44px;
-    padding-inline: 6px;
+    height: 46px;
+    padding: 0 20px 0 7px;
+    background-position: right 5px center;
   }
 
   .stage[data-count='2'] {
@@ -758,7 +813,7 @@ main {
   .readability,
   .add {
     padding: 24px 16px;
-    scroll-margin-top: calc(38dvh + 70px);
+    scroll-margin-top: calc(38dvh + 108px);
   }
 
   .add {
@@ -768,6 +823,10 @@ main {
   .choice span,
   .button {
     min-height: 40px;
+  }
+
+  .steps > li:first-child::before {
+    top: 8px;
   }
 
   .swatches button {

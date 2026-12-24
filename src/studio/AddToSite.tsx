@@ -16,11 +16,11 @@ const SITES: { id: Site; label: string }[] = [
 
 const DOCS = 'https://tensorpass.app/docs/quickstart';
 
-function CopyButton({ text, children }: { text: string; children: string }) {
+function CopyButton({ text, children, quiet }: { text: string; children: string; quiet?: boolean }) {
   const [state, copy] = useCopied();
   return (
     <>
-      <button type="button" className="button button-main" onClick={() => void copy(text)}>
+      <button type="button" className={quiet ? 'button' : 'button button-main'} onClick={() => void copy(text)}>
         {state === 'done' ? 'Copied' : children}
       </button>
       {state === 'failed' ? (
@@ -98,7 +98,7 @@ export function AddToSite({ settings, palettes }: { settings: Settings; palettes
             <code>dark</code> or <code>auto</code>.</p>
           <div className="row">
             <CopyButton text={css}>Copy CSS</CopyButton>
-            <CopyButton text={toTokensJson(palettes)}>Copy design tokens</CopyButton>
+            <CopyButton quiet text={toTokensJson(palettes)}>Copy design tokens</CopyButton>
           </div>
           <pre tabIndex={0} aria-label="CSS">{css}</pre>
         </>
