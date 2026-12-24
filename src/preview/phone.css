@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+/* AI Connect's popup and side panel cover the whole screen of a phone, without a border or round corners. The popup
+   itself also traps the Tab key, which would hold keyboard users inside the preview, so the inline chat takes its
+   place and its shape. */
+.aic-inline {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}

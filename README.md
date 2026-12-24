@@ -3,7 +3,7 @@
 Make the AI chat on your website look like yours. For sites that use [AI Connect](https://github.com/tensorpass/aiconnect). No code needed.
 
 1. Pick your colour, or take it from your logo.
-2. Choose a style and watch a real chat change.
+2. Choose a style and watch a real chat change, on a computer or on phones.
 3. Copy the design and follow the steps for WordPress or Shopify, or send it to whoever looks after your website.
 
 ![Livery, with three steps around a live chat](docs/images/after.jpg)
@@ -40,6 +40,7 @@ The address bar holds the whole design, so a copied link opens the same one.
 | `src/color` | OKLCH conversion, contrast, colours from a logo |
 | `src/theme` | Tokens, the rules that work them out, the checks and the export |
 | `src/preview` | AI Connect's components at four moments, in five languages |
+| `src/phone.tsx` | The page inside each phone of the preview, which AI Connect takes for a real one |
 | `src/studio` | The interface |
 | `docs` | The [brief](docs/brief.md), [audit](docs/audit.md), [case study](docs/case-study.md) and [user test plan](docs/user-test.md) |
 
@@ -48,6 +49,7 @@ The address bar holds the whole design, so a copied link opens the same one.
 - Checked against AI Connect 0.1.26. A test fails if a newer version changes its default colours.
 - The WordPress and Shopify steps come from documentation and guides. They have not been walked through in a live admin.
 - The header, question bubble and error in the preview are rebuilt with AI Connect's class names, because the package does not export them.
+- The phone view runs in your own browser at a phone's size. It has not been compared with a real iPhone or Android phone.
 - The Arabic, Hebrew, Chinese and French sample sentences have not been reviewed by native speakers.
 
 Built with Claude Code. MIT licence.

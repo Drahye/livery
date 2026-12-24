@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Locale } from '@tensorpass/aiconnect-react/parts';
 import { Stage } from '../preview/Stage.tsx';
+import type { View } from '../preview/Stage.tsx';
 import { LOCALES } from '../preview/samples.ts';
 import { auditPalette, notesFor } from '../theme/audit.ts';
 import type { Check, Note, Screen } from '../theme/audit.ts';
@@ -21,12 +22,18 @@ const SCREENS: { id: Screen; label: string }[] = [
   { id: 'problem', label: 'Error' },
 ];
 
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'computer', label: 'Computer' },
+  { id: 'phone', label: 'Phone' },
+];
+
 // A note that holds in light and in dark is said once.
 const once = (notes: Note[]) => notes.filter((note, at) => notes.findIndex(({ id }) => id === note.id) === at);
 
 export function Studio() {
   const { settings, change, undo, canUndo } = useSettings();
   const [screen, setScreen] = useState<Screen>('answering');
+  const [view, setView] = useState<View>('computer');
   const [locale, setLocale] = useState<Locale>('en');
   const [shown, setShown] = useState<Check | null>(null);
   const [copied, copy] = useCopied();
@@ -67,12 +74,14 @@ export function Studio() {
             setScreen(next);
             setShown(null);
           }} />
+          <Choice legend="Show it on" options={VIEWS} value={view} onChange={setView} />
           <select aria-label="Preview language" value={locale}
             onChange={(event) => setLocale(event.target.value as Locale)}>
             {LOCALES.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </div>
-        <Stage css={toCss(settings, palettes)} modes={modes} screen={screen} locale={locale} shown={shown} />
+        <Stage css={toCss(settings, palettes)} view={view} modes={modes} screen={screen} locale={locale}
+          shown={shown} />
       </main>
       <div className="result">
         <Readability settings={settings} checks={checks} notes={notes} shown={shown} onShow={show} change={change} />

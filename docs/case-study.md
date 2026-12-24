@@ -62,6 +62,12 @@ Backgrounds come first. Everything drawn on them starts at a natural lightness a
 
 **On a phone the chat stays pinned.** In the first version it sat below the settings, so you changed colours you could not see.
 
+**Phone visitors see something else, so owners can look.** On a computer, AI Connect asks people to add a browser extension. On a phone it sends them to an app, with other words and other buttons, and a pop-up chat fills the screen. The Phone switch shows an iPhone and an Android side by side.
+
+![The same chat on an iPhone in light and an Android phone in dark](images/phones.jpg)
+
+I did not draw those screens. Each phone is a real page, 390 pixels wide, that answers AI Connect the way that phone would. If TensorPass changes the wording, the preview follows when the package is updated.
+
 **The logo is not uploaded.** The browser reads it, and Livery says so where people choose the file.
 
 **There is a way back.** Undo for every choice, and one sentence on how to remove the design from the website.
@@ -76,12 +82,14 @@ In the first build, the Stop button had dark text on dark green. The theme was c
 - The pasted design works on AI Connect's own web component, the one the WordPress plugin uses, on a plain page. It took the colours, the corners and the page's font.
 - The design to paste stays under 1,500 characters. Shopify's box is limited, and guides put it at that size.
 - An axe scan of every moment reported one minor issue: the light and dark previews carry the same name.
-- Layout at 390, 1024, 1280 and 1440 pixels wide. Undo and Fix by keyboard.
+- The phone previews show AI Connect's own iPhone and Android wording, and none of their buttons lead out of the preview.
+- Layout from 360 to 1440 pixels wide. Undo and Fix by keyboard.
 
 ## What I do not know yet
 
 - **Whether an owner can finish alone.** The [test plan](user-test.md) is ready. I expect the paste step to be the hardest.
 - **How the steps hold up in a live WordPress or Shopify admin.** I wrote them from documentation and guides, and have not walked through them.
+- **How close the phone view is to a phone in the hand.** It copies the size and the browser's name. It cannot copy the keyboard, or how Safari draws the page.
 - **Whether the sample sentences read naturally** in French, Arabic, Hebrew and Chinese.
 
 ## What I would ask the AI Connect team

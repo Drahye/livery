@@ -5,5 +5,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // The studio, and the page inside each phone of its preview.
+  build: { rollupOptions: { input: ['index.html', 'phone.html'] } },
   server: { port: 4710, strictPort: true },
 });

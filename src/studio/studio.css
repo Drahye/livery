@@ -470,13 +470,20 @@ main {
 
 .stage-bar {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: start;
   gap: 8px;
   padding: 10px 16px;
 }
 
+/* Wraps to a second row before its options run into each other. */
+.stage-bar .choice {
+  min-width: max-content;
+}
+
 .stage-bar select {
   width: auto;
+  margin-left: auto;
 }
 
 .stage {
@@ -501,6 +508,35 @@ main {
 
 .stage[data-count='2'] .stage-half {
   padding-inline: 16px;
+}
+
+/* Takes no part in the layout, since a scaled phone keeps its full size there. */
+.phone-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.phone {
+  overflow: hidden;
+  border: 8px solid #2b2b2b;
+  border-radius: 36px;
+  background: #2b2b2b;
+}
+
+.phone[data-scaled] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.phone iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 28px;
+  background: var(--aic-surface);
 }
 
 /* Its own colours, so it stays readable whatever the theme does. */
@@ -528,6 +564,8 @@ main {
 
 .stage-status:not(:empty) {
   padding: 10px 16px;
+  color: var(--soft);
+  font-size: 12px;
 }
 
 /* Result */
@@ -758,6 +796,7 @@ main {
 
   .top p {
     visibility: hidden;
+    min-width: 0;
     height: 0;
   }
 
@@ -768,19 +807,16 @@ main {
   }
 
   .stage-bar {
+    gap: 6px;
     padding: 6px 12px;
   }
 
-  .stage-bar .choice span {
-    padding-inline: 5px;
+  .stage-bar .choice:first-child {
+    flex: 1 0 100%;
   }
 
   .stage-bar select {
-    flex: 1;
-    min-width: 0;
     height: 46px;
-    padding: 0 20px 0 7px;
-    background-position: right 5px center;
   }
 
   .stage[data-count='2'] {
@@ -793,7 +829,21 @@ main {
   }
 
   .stage-chat {
-    --aic-inline-height: 38dvh;
+    --aic-inline-height: 34dvh;
+  }
+
+  .phone-room {
+    flex: none;
+    height: 34dvh;
+  }
+
+  .phone {
+    border-width: 5px;
+    border-radius: 20px;
+  }
+
+  .phone iframe {
+    border-radius: 15px;
   }
 
   .stage-name {
@@ -813,7 +863,7 @@ main {
   .readability,
   .add {
     padding: 24px 16px;
-    scroll-margin-top: calc(38dvh + 108px);
+    scroll-margin-top: calc(34dvh + 192px);
   }
 
   .add {
